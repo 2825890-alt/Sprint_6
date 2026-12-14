@@ -1,16 +1,11 @@
 import allure
 import pytest
-from datetime import date, timedelta
 
 from pages.main_page import MainPage
 from pages.order_page import OrderPage
 from utils.config import ORDER_URL
 from utils.data import ORDER_FLOW_CASES, SUCCESS_ORDER_MESSAGE
-
-
-def get_tomorrow_date_string():
-    """Дата доставки — не раньше завтрашнего дня (правило сервиса)."""
-    return (date.today() + timedelta(days=1)).strftime("%d.%m.%Y")
+from utils.helpers import get_tomorrow_date_string
 
 
 @allure.feature("Заказ самоката")
@@ -59,9 +54,10 @@ class TestOrderScooterFlow:
         with allure.step("Проверить появление окна об успешном создании заказа"):
             success_text = order_page.get_success_modal_text(SUCCESS_ORDER_MESSAGE)
 
-        assert driver.current_url == ORDER_URL, (
+        order_url = order_page.get_current_url()
+        assert order_url == ORDER_URL, (
             "Сценарий должен выполняться на странице заказа: "
-            f"ожидался {ORDER_URL}, получен {driver.current_url}"
+            f"ожидался {ORDER_URL}, получен {order_url}"
         )
         assert SUCCESS_ORDER_MESSAGE in success_text, (
             f"Ожидалось всплывающее окно с сообщением «{SUCCESS_ORDER_MESSAGE}». "

@@ -1,14 +1,12 @@
 import allure
-from selenium.webdriver.support import expected_conditions
-from selenium.webdriver.support.wait import WebDriverWait
 
 from pages.main_page import MainPage
-from utils.config import BASE_URL, DEFAULT_WAIT_TIME, REDIRECT_WAIT_TIME
-from utils.data import ORDER_BUTTON_TOP
+from utils.config import BASE_URL
+from utils.data import ORDER_BUTTON_TOP, YANDEX_LANDING_URL_KEYWORDS
 
 
 @allure.feature("Шапка сайта")
-@allure.story("Переходы по логотипам")
+@allure.story("Переходы по логотипами")
 class TestLogoRedirects:
 
     @allure.severity(allure.severity_level.CRITICAL)
@@ -25,12 +23,10 @@ class TestLogoRedirects:
             main_page.click_scooter_logo()
 
         with allure.step("Проверить переход на главную страницу «Самоката»"):
-            WebDriverWait(driver, DEFAULT_WAIT_TIME).until(
-                expected_conditions.url_to_be(BASE_URL)
-            )
+            main_page_url = main_page.wait_main_page_opened()
 
-        assert driver.current_url == BASE_URL, (
-            f"Ожидалась главная страница «Самоката» {BASE_URL}, получен {driver.current_url}"
+        assert main_page_url == BASE_URL, (
+            f"Ожидалась главная страница «Самоката» {BASE_URL}, получен {main_page_url}"
         )
 
     @allure.severity(allure.severity_level.NORMAL)
@@ -43,30 +39,14 @@ class TestLogoRedirects:
             main_page.click_yandex_logo()
 
         with allure.step("Проверить, что открылось новое окно"):
-            WebDriverWait(driver, DEFAULT_WAIT_TIME).until(
-                expected_conditions.number_of_windows_to_be(2)
-            )
-            driver.switch_to.window(driver.window_handles[1])
+            main_page.wait_new_window_and_switch_to_it()
 
         with allure.step("Дождаться, когда в новом окне завершится редирект"):
-            # Логотип ведёт на ya.ru; в настоящее время ya.ru сам является главной
-            # страницей Яндекса (title «Яндекс — быстрый поиск в интернете»),
-            # ранее редиректом открывалась главная страница Дзена.
-            # Примечание: сервис ya.ru периодически меняет цель редиректа
-            # (Дзен / Яндекс.Поиск / ya.ru), поэтому принимаем все актуальные варианты.
-            WebDriverWait(driver, REDIRECT_WAIT_TIME).until(
-                lambda d: (
-                    "dzen" in d.current_url
-                    or "yandex" in d.current_url
-                    or "ya.ru" in d.current_url
-                )
-            )
+            new_window_url = main_page.wait_yandex_redirect_completed()
 
-        assert (
-            "dzen" in driver.current_url
-            or "yandex" in driver.current_url
-            or "ya.ru" in driver.current_url
+        assert any(
+            keyword in new_window_url for keyword in YANDEX_LANDING_URL_KEYWORDS
         ), (
             "В новом окне ожидалась главная страница Дзена/Яндекса (ya.ru или редирект). "
-            f"Фактический URL: {driver.current_url}"
+            f"Фактический URL: {new_window_url}"
         )

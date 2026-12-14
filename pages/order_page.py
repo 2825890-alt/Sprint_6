@@ -1,6 +1,4 @@
 from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.support import expected_conditions
-from selenium.webdriver.support.wait import WebDriverWait
 
 from locators.order_page_locators import OrderPageLocators
 from pages.base_page import BasePage
@@ -42,7 +40,7 @@ class OrderPage(BasePage):
         field = self.find_clickable_element(OrderPageLocators.DELIVERY_DATE_INPUT)
         field.click()
         field.send_keys(date_string)
-        field.send_keys(Keys.ENTER)   # подтверждает введённую дату
+        field.send_keys(Keys.ENTER)  # подтверждает введённую дату
         field.send_keys(Keys.ESCAPE)  # закрывает календарь, если он остался открытым
 
     def select_rental_period(self, period):
@@ -71,7 +69,9 @@ class OrderPage(BasePage):
     def click_order_button(self):
         # Окно подтверждения рендерится React-ом уже с подменённым userAgent,
         # поэтому подмену выполняем до клика по кнопке «Заказать» шага «Про аренду».
-        self.driver.execute_script(
+        # JavaScript выполняется через BasePage.execute_script — прямого обращения
+        # к driver из страниц нет.
+        self.execute_script(
             "Object.defineProperty(navigator, 'userAgent', "
             "{ configurable: true, get: function () { return '"
             + self.NOT_CHROME_USER_AGENT
@@ -90,9 +90,7 @@ class OrderPage(BasePage):
 
     def get_success_modal_text(self, expected_message, timeout=DEFAULT_WAIT_TIME):
         """Ждёт окно об успешном создании заказа и возвращает его текст."""
-        WebDriverWait(self.driver, timeout).until(
-            expected_conditions.text_to_be_present_in_element(
-                OrderPageLocators.SUCCESS_MODAL_HEADER, expected_message
-            )
+        self.wait_until_text_in_element(
+            OrderPageLocators.SUCCESS_MODAL_HEADER, expected_message, timeout
         )
         return self.get_element_text(OrderPageLocators.SUCCESS_MODAL_HEADER)

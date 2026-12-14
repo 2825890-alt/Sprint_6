@@ -3,11 +3,7 @@ import pytest
 
 from pages.main_page import MainPage
 from utils.data import FAQ_ABOUT_IMPORTANT
-
-
-def normalize_space(text):
-    """Убирает неразрывные пробелы и лишние пробелы/переносы для сравнения текстов."""
-    return " ".join(text.replace("\xa0", " ").split())
+from utils.helpers import normalize_space
 
 
 @allure.feature("Главная страница")
