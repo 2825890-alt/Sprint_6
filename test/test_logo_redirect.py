@@ -6,7 +6,7 @@ from utils.data import ORDER_BUTTON_TOP, YANDEX_LANDING_URL_KEYWORDS
 
 
 @allure.feature("Шапка сайта")
-@allure.story("Переходы по логотипами")
+@allure.story("Переходы по логотипам")
 class TestLogoRedirects:
 
     @allure.severity(allure.severity_level.CRITICAL)
